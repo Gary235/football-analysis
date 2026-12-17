@@ -1,0 +1,11 @@
+# configs/broadcast1280.yaml + the tracking/ball improvements measured on SoccerTrack v2 (docs/TRACKING-RESULTS.md) that also apply to MOVING
+# broadcast cameras: offline tracklet stitching (pixel fallback where a frame is uncalibrated), short-track removal, and pitch-fixed
+# static-spot rejection for the ball (the penalty spot was 45 % of the "ball" positions of an uploaded clip). The offline ball path
+# (ball_filter: viterbi) is NOT used here: on clip 126 it showed the ball in 24 % of frames instead of 44 % (COCO confidences on
+# broadcast are mostly < 0.5, so most candidates score as unlikely); without ground truth that could not be tuned. NOT used here: motion-blob ball proposals and the ball classifier
+# (both assume a fixed panorama camera) and the pitch-metres tracker (needs a calibration on every frame). No ground truth exists for
+# broadcast clips, so this profile is checked visually only.
+video: {stride: 3}
+detection: {weights: weights/yolo11n.pt, imgsz: 1280, person_conf: 0.25, ball_conf: 0.1, ball_static_pitch: true}
+tracking: {lost_track_buffer: 30, frame_rate: 8, stabilise: true, stitch: true, min_track_frames: 5}
+pitch: {compensate_motion: true}

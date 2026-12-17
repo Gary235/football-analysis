@@ -1,0 +1,8 @@
+# SoccerTrack v2 stitched panorama (4096x1080, fixed camera, players 30-70 px tall): needs full-resolution detection.
+video: {stride: 5}
+detection: {weights: weights/yolo11n.pt, imgsz: 3840, person_conf: 0.25, ball_conf: 0.1}
+# supervision's ByteTrack scales lost_track_buffer by frame_rate/30; at 5 fps the old (30, 5) kept a lost track only 1 s.
+tracking: {method: pitch, fill_gap_frames: 8, smooth_window: 5}
+teams: {warmup_samples: 150, color_space: hsv}  # the Lab "most-unlike-grass" feature gave 56 % on blue vs beige kits, HSV 94 % (see PLAN.md)
+output: {overlay_width: 2048}
+pitch: {drop_outside_m: 1.5}

@@ -1,0 +1,21 @@
+video:
+  stride: 1
+  # max_frames: 500
+  # resize_width: 1280
+detection:
+  weights: weights/yolo11n.pt
+  imgsz: 960
+  person_conf: 0.3
+  ball_conf: 0.15
+tracking:
+  lost_track_buffer: 30
+  frame_rate: 25
+teams:
+  n_teams: 2
+pitch:
+  length_m: 105
+  width_m: 68
+  # calibration: configs/calibration.example.json
+output:
+  out_dir: output
+  render_px_per_m: 8

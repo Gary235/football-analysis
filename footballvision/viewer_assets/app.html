@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>FootballVision tactical wall</title><link rel="stylesheet" href="cassette.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script></head><body><main>
+<div class="bar"><h1 id="title">FootballVision tactical wall</h1>
+<div class="lamps" role="status" aria-label="System status"><span class="lamp ok blink"><i></i>LINK</span>
+<span class="lamp" id="lamp-cal"><i></i><b>--</b></span><span class="lamp" id="lamp-conf" hidden><i></i><b>--</b></span><span class="lamp" id="lamp-src"><i></i><b>--</b></span><span class="lamp warn"><i></i>PHASE 1 EXPERIMENT</span></div></div>
+<div class="toolbar"><label for="clip">CLIP SELECT</label><select id="clip" aria-label="Select clip"></select>
+<button type="button" id="k-upload" hidden aria-haspopup="dialog" title="Upload a video and process it into a new clip (local viewer only)">UPLOAD <span class="badge" id="up-badge" hidden>0</span></button>
+<span id="mode" class="note"></span></div>
+<p class="note" id="notes"></p>
+<div class="wall">
+<section class="crt cam" aria-label="Source video with detection overlay"><span class="tag">CAM 1 / DETECTION</span>
+<div class="tagkeys"><button type="button" id="k-cal" class="tagkey" hidden title="Calibrate the pitch on the current frame (local viewer only)">CALIBRATE <span class="badge" id="cal-badge" hidden>0</span></button><button type="button" id="k-lines" class="tagkey" aria-pressed="false" hidden title="Draw the reprojected pitch lines on the video to judge the calibration by eye">LINES</button></div>
+<div class="vwrap"><video id="vid" controls muted playsinline loop preload="metadata" aria-label="Overlay video"></video><canvas id="calov" aria-hidden="true"></canvas></div></section>
+<section class="crt plotcrt" aria-label="Tactical plot"><span class="tag">TACTICAL PLOT</span>
+<div class="keys viewkeys"><button type="button" data-view="2d" aria-pressed="true">2D</button><button type="button" data-view="3d" aria-pressed="false">3D</button><button type="button" id="k-gt" aria-pressed="false" hidden title="Overlay ground-truth positions (x)">GT</button></div>
+<div class="plotbox"><div id="box3d" hidden></div><canvas id="plot" role="img" aria-label="Vector plot of tracked players synchronised to the video. Click or tap a player or the ball to select it. Cyan filled circles team A, white squares team B, amber diamonds referee or unknown, amber ring ball."></canvas></div></section>
+<section id="info" class="panel infopanel" aria-live="polite" aria-label="Selected track">
+<div class="panelhead"><h2 id="info-title">NO SELECTION</h2><button type="button" id="info-close" aria-label="Clear selection" disabled>CLEAR</button></div>
+<div class="infogrid"><div class="infotext"><dl id="info-dl"></dl><p class="note" id="info-empty">Click or tap a player or the ball on the plot.</p><div class="note" id="info-note"></div></div>
+<canvas id="mini" width="420" height="280" role="img" aria-label="Mini pitch with heatmap and path of the selected track"></canvas></div></section>
+</div>
+<p class="foot" id="foot"></p>
+
+<dialog id="upui" class="panel modal" aria-label="Upload footage">
+<div class="panelhead"><h2>UPLOAD FOOTAGE <span class="note">(local viewer only)</span></h2><button type="button" id="up-close">CLOSE</button></div>
+<p class="note">MP4 / MOV / MKV / WEBM, up to <b id="up-limit">--</b>. Stays on this machine (data/uploads/) and becomes a new clip in CLIP SELECT. CPU processing is SLOW: about <b id="up-rate">--</b> s per processed frame plus <b id="up-key">--</b> s per calibration keyframe (one every 2 s of video); measured here about 7 minutes for 60 s of broadcast video. One job at a time; you can close this and come back.</p>
+<div class="upgrid">
+<label>FILE<input type="file" id="up-file" accept=".mp4,.mov,.mkv,.webm,video/mp4,video/quicktime,video/x-matroska,video/webm"></label>
+<label>PROCESS ONLY FIRST N SECONDS<input type="number" id="up-secs" min="1" step="1" inputmode="numeric" placeholder="whole clip"></label>
+<label>TRACKING<select id="up-profile"><option value="improved" selected>improved (stitching + ball path)</option><option value="baseline">baseline (as before)</option></select></label>
+<label>FRAME STRIDE<select id="up-stride"><option value="3" selected>every 3rd frame (default)</option><option value="5">every 5th (faster)</option><option value="2">every 2nd (slower)</option><option value="1">every frame (slowest)</option></select></label>
+</div>
+<p class="note" id="up-est" aria-live="polite"></p>
+<div class="keys"><button type="button" id="up-go" disabled>UPLOAD + PROCESS</button></div>
+<div class="meter" id="up-xfer" hidden role="progressbar" aria-label="Upload transfer" aria-valuemin="0" aria-valuemax="100"><i></i><span></span></div>
+<p class="note" id="up-msg" role="status"></p>
+<h2>JOBS</h2><div id="joblist" aria-live="polite"><p class="note">No jobs yet.</p></div>
+</dialog>
+
+<dialog id="calui" class="panel modal calmodal" aria-label="Calibrate the pitch">
+<div class="panelhead"><h2 id="cal-title">CALIBRATE</h2><button type="button" id="cal-close">CLOSE</button></div>
+<p class="note" id="cal-stretch"></p>
+<div class="calgrid">
+<div class="calframe"><canvas id="calcanvas" role="img" aria-label="Frame: click a point you can identify on the pitch, drag points to adjust"></canvas><canvas id="loupe" width="168" height="168" aria-hidden="true" hidden></canvas></div>
+<div class="calside">
+<p class="calstep" id="cal-step" role="status">1. Click a point on the frame you can identify (a line corner, the penalty spot, a goal post base).</p>
+<canvas id="calpitch" width="420" height="290" role="img" aria-label="Pitch diagram: click the landmark that matches your point on the frame"></canvas>
+<p class="note">Amber rings: landmarks that are probably visible in this frame. Use 4 points minimum, <b>8 or more well spread</b> for a reliable result.</p>
+<div class="calq" id="cal-quality"><b>--</b><span>Add 4 point pairs to see the fitted pitch lines.</span></div>
+<div class="keys"><button type="button" id="cal-undo">UNDO</button><button type="button" id="cal-clear">CLEAR</button><button type="button" id="cal-apply" disabled>APPLY</button></div>
+<div class="meter" id="cal-meter" hidden role="progressbar" aria-label="Re-projection progress" aria-valuemin="0" aria-valuemax="100"><i></i><span></span></div>
+<p class="note" id="cal-msg" role="status"></p>
+<div class="keys"><button type="button" id="cal-prev" title="Previous uncalibrated stretch">&lt; STRETCH</button><button type="button" id="cal-next" title="Next uncalibrated stretch">STRETCH &gt;</button><button type="button" id="cal-skip" title="This stretch has no visible pitch lines (close-up, replay): stop offering it">NOT CALIBRATABLE</button></div>
+</div></div>
+</dialog>
+</main><script src="cassette.js"></script></body></html>

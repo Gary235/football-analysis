@@ -1,0 +1,3 @@
+# Heavy: pulls PyTorch. Install separately, ideally the CPU/CUDA wheel you need.
+-r requirements.txt
+ultralytics>=8.3

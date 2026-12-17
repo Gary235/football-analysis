@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.egg-info/
+weights/*.pt
+data/*
+!data/.gitkeep
+output/
+*.mp4
+*.avi
+logs/
+third_party/
+weights/pnlcalib/
+
+# local tooling / runtime
+.omc/
+logs/
+*.pid
+.venv/
+__pycache__/
+*.db
+*.db-*
+*.log

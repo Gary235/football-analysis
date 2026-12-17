@@ -1,0 +1,10 @@
+# configs/soccertrack_tracked.yaml at stride 1 (25 fps instead of 5): about 5x the detection time. Frame-count parameters scaled x5 so they
+# cover the same time (gap fill 1.6 s, smoothing 1 s, track memory 6 s, min track 1 s); the association gate grows per frame 5x slower.
+video: {stride: 1}
+detection: {weights: weights/yolo11n.pt, imgsz: 3840, person_conf: 0.25, ball_conf: 0.02, ball_candidates: 20,
+            ball_filter: viterbi, ball_motion: false}
+tracking: {method: pitch, fill_gap_frames: 40, smooth_window: 25, pitch_iou_w: 2.0, pitch_max_missed: 150, pitch_colour_w: 0.3,
+           pitch_gate_m: 1.5, pitch_gate_growth_m: 0.18, stitch: true, min_track_frames: 25}
+teams: {warmup_samples: 150, color_space: hsv}
+output: {overlay_width: 2048}
+pitch: {drop_outside_m: 1.5}

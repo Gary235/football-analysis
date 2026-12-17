@@ -1,0 +1,4 @@
+video: {stride: 3}
+detection: {weights: weights/yolo11n.pt, imgsz: 1280, person_conf: 0.25, ball_conf: 0.1}
+tracking: {lost_track_buffer: 30, frame_rate: 10}
+teams: {warmup_samples: 150}

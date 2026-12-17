@@ -1,0 +1,10 @@
+{
+  "_comment": "Pixel positions of named pitch landmarks in the (fixed) camera image. Names: see footballvision/pitch.py landmarks(). Need >= 4 non-collinear points. These values are placeholders.",
+  "points": [
+    {"name": "corner_tl", "image": [120, 300]},
+    {"name": "corner_tr", "image": [1800, 310]},
+    {"name": "pa_l_tr",   "image": [400, 420]},
+    {"name": "halfway_t", "image": [960, 290]},
+    {"name": "halfway_b", "image": [960, 900]}
+  ]
+}

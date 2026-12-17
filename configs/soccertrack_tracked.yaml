@@ -1,0 +1,9 @@
+# configs/soccertrack.yaml + the improvements chosen on SoccerTrack v2 match 118575 (dev) and tested on 117093 (held out): docs/TRACKING-RESULTS.md
+video: {stride: 5}
+detection: {weights: weights/yolo11n.pt, imgsz: 3840, person_conf: 0.25, ball_conf: 0.02, ball_candidates: 20,
+            ball_filter: viterbi, ball_motion: true, ball_classifier: weights/ball_clf_soccertrack.joblib, ball_min_logodds: 1.0}
+tracking: {method: pitch, fill_gap_frames: 8, smooth_window: 5, pitch_iou_w: 2.0, pitch_max_missed: 30, pitch_colour_w: 0.3,
+           stitch: true, min_track_frames: 5}
+teams: {warmup_samples: 150, color_space: hsv}
+output: {overlay_width: 2048}
+pitch: {drop_outside_m: 1.5}

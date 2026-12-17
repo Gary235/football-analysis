@@ -1,0 +1,5 @@
+# Broadcast / panning camera at 720p: detect at 1280, track in camera-stabilised coordinates.
+video: {stride: 3}
+detection: {weights: weights/yolo11n.pt, imgsz: 1280, person_conf: 0.25, ball_conf: 0.1}
+tracking: {lost_track_buffer: 30, frame_rate: 8, stabilise: true}
+pitch: {compensate_motion: true}
